@@ -6,7 +6,6 @@ import { AnalyticsCharts } from '../components/dashboard/AnalyticsCharts';
 import { UpcomingRenewalsList } from '../components/dashboard/UpcomingRenewalsList';
 import { DashboardHeroArtwork } from '../components/dashboard/DashboardHeroArtwork';
 import { DashboardStatRibbon } from '../components/dashboard/DashboardStatRibbon';
-import { LayoutDashboard } from 'lucide-react';
 
 export function Dashboard() {
   const { customers, metrics } = useCustomers();
@@ -15,24 +14,29 @@ export function Dashboard() {
 
   return (
     <div className="page-container dashboard-page">
-      {/* Header matching exact reference */}
-      <div className="customer-registry-header">
-        <div className="customer-registry-header-left">
-          <div className="customer-registry-icon-badge">
-            <LayoutDashboard size={22} color="#FFFFFF" strokeWidth={2.4} />
-          </div>
+      {/* Header with Orange Accent Bar and Right Artwork from Reference */}
+      <div className="dashboard-header-wrapper" style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginBottom: '20px',
+        gap: '16px',
+        flexWrap: 'wrap'
+      }}>
+        <div className="header-with-accent">
+          <div className="header-accent-bar" />
           <div>
-            <h1 className="customer-registry-title">{isStaff ? 'Staff Dashboard' : 'Executive Dashboard'}</h1>
-            <p className="customer-registry-subtitle">
+            <h1 className="page-title">{isStaff ? 'Employee Dashboard' : 'Executive Dashboard'}</h1>
+            <p className="page-subtitle">
               {isStaff
                 ? 'Customer renewal alerts, policy follow-ups, and operational tasks'
-                : `Insurance portfolio performance, pending payments, and renewal alerts (${customers.length} policies)`}
+                : 'Insurance portfolio performance, pending payments, and renewal alerts'}
             </p>
           </div>
         </div>
 
-        {/* Top Right Reference Artwork */}
-        <div className="customer-hero-artwork">
+        {/* Top Right Reference Artwork (Hidden on mobile) */}
+        <div className="dashboard-hero-artwork">
           <DashboardHeroArtwork />
         </div>
       </div>

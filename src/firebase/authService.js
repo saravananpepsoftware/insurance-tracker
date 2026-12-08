@@ -128,7 +128,7 @@ export async function loginAdmin(email, password) {
       if (normalizedEmail === DEFAULT_STAFF.email.toLowerCase()) {
         return {
           success: false,
-          error: 'This email belongs to a Staff account. Please switch to the "Staff Portal" tab to sign in.'
+          error: 'This email belongs to an Employee account. Please switch to the "Employee Portal" tab to sign in.'
         };
       }
       return {
@@ -286,7 +286,7 @@ export async function loginStaff(identifier, password) {
       }
       return {
         success: false,
-        error: 'No staff or employee account found with these credentials.'
+        error: 'No employee account found with these credentials.'
       };
     }
 

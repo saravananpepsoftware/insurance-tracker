@@ -254,7 +254,7 @@ export function Employee() {
                             </div>
                             <div style={{ fontSize: '11px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                               <ShieldCheck size={11} color="#16A34A" />
-                              <span>Active Staff Login</span>
+                              <span>Active Employee Login</span>
                             </div>
                           </div>
                         </div>
@@ -477,3 +477,4 @@ export function Employee() {
 }
 
 export default Employee;
+

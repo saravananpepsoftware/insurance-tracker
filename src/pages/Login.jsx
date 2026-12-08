@@ -50,7 +50,7 @@ export function Login() {
     if (!email.trim()) {
       setError(
         portalType === 'staff'
-          ? 'Please enter your staff email ID or phone number.'
+          ? 'Please enter your employee phone number or email ID.'
           : 'Please enter your admin email ID.'
       );
       return;
@@ -244,14 +244,14 @@ export function Login() {
                 onClick={() => handleSwitchPortal('staff')}
               >
                 <Users size={14} strokeWidth={2.4} />
-                <span>Staff Portal</span>
+                <span>Employee Portal</span>
               </button>
             </div>
 
             {/* Title */}
             <div className="login-form-title-group">
               <h1 className="login-portal-title">
-                {portalType === 'staff' ? 'Staff Portal Sign In' : 'Admin Portal Sign In'}
+                {portalType === 'staff' ? 'Employee Portal Sign In' : 'Admin Portal Sign In'}
               </h1>
             </div>
 
@@ -269,7 +269,7 @@ export function Login() {
                 {/* Email / Phone Field */}
                 <div className="login-input-group">
                   <label className="login-field-label" htmlFor="portalEmail">
-                    {portalType === 'staff' ? 'Staff Email ID or Phone Number' : 'Admin Email ID'}
+                    {portalType === 'staff' ? 'Employee Phone Number or Email' : 'Admin Email ID'}
                   </label>
                   <div className="login-input-shell">
                     <span className="login-input-leading-icon">
@@ -279,7 +279,7 @@ export function Login() {
                       id="portalEmail"
                       type={portalType === 'staff' ? 'text' : 'email'}
                       className="login-native-input"
-                      placeholder={portalType === 'staff' ? 'Enter email ID or phone number' : 'Enter your email ID'}
+                      placeholder={portalType === 'staff' ? 'Enter phone number or email ID' : 'Enter your email ID'}
                       value={email}
                       onChange={(e) => {
                         setEmail(e.target.value);
@@ -342,7 +342,7 @@ export function Login() {
                     onClick={() => {
                       if (portalType === 'staff') {
                         alert(
-                          'Staff Default Credentials:\n• Email ID: staff@gmail.com\n• Password: Staff@123\n\nStored in Firestore "staff" collection.'
+                          'Employee Login:\nUse the Phone Number & Password created on the Employee page (Firestore "emplyee" collection).\n\nDefault Staff Email: staff@gmail.com / Staff@123'
                         );
                       } else {
                         alert(
@@ -370,7 +370,7 @@ export function Login() {
                     <>
                       <LogIn size={17} strokeWidth={2.4} />
                       <span>
-                        {portalType === 'staff' ? 'Sign In as Staff' : 'Sign In to Dashboard'}
+                        {portalType === 'staff' ? 'Sign In as Employee' : 'Sign In to Dashboard'}
                       </span>
                     </>
                   )}

@@ -37,9 +37,9 @@ export function Navbar({ onOpenAddCustomer }) {
   };
 
   const isStaff = user?.role === 'staff';
-  const userInitials = isStaff ? 'ST' : (user?.name ? user.name.slice(0, 2).toUpperCase() : 'AS');
-  const userDisplayName = user?.name || (isStaff ? 'Ashok Insurance Staff' : 'Ashok Insurance Admin');
-  const userEmail = user?.email || (isStaff ? 'staff@gmail.com' : 'ashokinsurance@gmail.com');
+  const userInitials = user?.name ? user.name.slice(0, 2).toUpperCase() : (isStaff ? 'EM' : 'AS');
+  const userDisplayName = user?.name || (isStaff ? 'Ashok Insurance Employee' : 'Ashok Insurance Admin');
+  const userEmail = user?.email || (isStaff ? 'employee@ashokinsurance.com' : 'ashokinsurance@gmail.com');
 
   return (
     <header className="navbar">
@@ -167,7 +167,7 @@ export function Navbar({ onOpenAddCustomer }) {
                     setShowProfileMenu((prev) => !prev);
                   }
                 }}
-                title={`Click to view ${isStaff ? 'Staff' : 'Admin'} profile & Log Out`}
+                title={`Click to view ${isStaff ? 'Employee' : 'Admin'} profile & Log Out`}
               >
                 <div
                   className="navbar-user-avatar user-avatar"
@@ -209,7 +209,7 @@ export function Navbar({ onOpenAddCustomer }) {
                       }}
                     >
                       <UserCheck size={13} />
-                      <span>{isStaff ? 'Authenticated Staff' : 'Authenticated Admin'}</span>
+                      <span>{isStaff ? 'Authenticated Employee' : 'Authenticated Admin'}</span>
                     </div>
                     <div className="navbar-user-dropdown-name">{userDisplayName}</div>
                     <div className="navbar-user-dropdown-email">{userEmail}</div>
