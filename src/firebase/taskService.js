@@ -73,6 +73,28 @@ export async function createTaskInFirebase({
 }
 
 /**
+ * Update an existing task's assigned employee, description, or due date
+ */
+export async function updateTaskInFirebase(
+  taskId,
+  { employeeId, employeeName, employeePhone, description, dueDate }
+) {
+  if (!employeeId) throw new Error('Please select an employee.');
+  if (!description || !description.trim()) throw new Error('Task description is required.');
+  if (!dueDate) throw new Error('Due date is required.');
+
+  const docRef = doc(db, TASKS_COLLECTION, taskId);
+  await updateDoc(docRef, {
+    employeeId,
+    employeeName: employeeName || 'Employee',
+    employeePhone: employeePhone || '',
+    description: description.trim(),
+    dueDate,
+    updatedAt: new Date().toISOString()
+  });
+}
+
+/**
  * Update task status ('Pending' | 'Completed')
  */
 export async function updateTaskStatusInFirebase(taskId, status) {
@@ -94,6 +116,7 @@ export default {
   TASKS_COLLECTION,
   subscribeToTasks,
   createTaskInFirebase,
+  updateTaskInFirebase,
   updateTaskStatusInFirebase,
   deleteTaskFromFirebase
 };

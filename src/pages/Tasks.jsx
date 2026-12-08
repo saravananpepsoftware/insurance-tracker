@@ -5,6 +5,7 @@ import { subscribeToEmployees } from '../firebase/employeeService';
 import {
   subscribeToTasks,
   createTaskInFirebase,
+  updateTaskInFirebase,
   updateTaskStatusInFirebase,
   deleteTaskFromFirebase
 } from '../firebase/taskService';
@@ -23,6 +24,7 @@ import {
   Loader2,
   Phone,
   Eye,
+  Edit3,
   ShieldCheck
 } from 'lucide-react';
 
@@ -37,8 +39,9 @@ export function Tasks() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [search, setSearch] = useState('');
 
-  // Assign Task modal state (Admin only)
+  // Assign / Edit Task modal state (Admin only)
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState('');
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState(formatDateForInput());
@@ -109,6 +112,7 @@ export function Tasks() {
   }, [roleScopedTasks, statusFilter, search]);
 
   const openAssignModal = () => {
+    setEditingTask(null);
     setSelectedEmployeeId(employees[0]?.id || '');
     setDescription('');
     setDueDate(formatDateForInput());
@@ -116,9 +120,19 @@ export function Tasks() {
     setIsAssignModalOpen(true);
   };
 
+  const openEditModal = (task) => {
+    setEditingTask(task);
+    setSelectedEmployeeId(task.employeeId || '');
+    setDescription(task.description || '');
+    setDueDate(task.dueDate || formatDateForInput());
+    setErrors({});
+    setIsAssignModalOpen(true);
+  };
+
   const closeAssignModal = () => {
     if (isSubmitting) return;
     setIsAssignModalOpen(false);
+    setEditingTask(null);
   };
 
   const validate = () => {
@@ -142,18 +156,30 @@ export function Tasks() {
 
     setIsSubmitting(true);
     try {
-      await createTaskInFirebase({
-        employeeId: emp.id,
-        employeeName: emp.name,
-        employeePhone: emp.phone,
-        description,
-        dueDate,
-        assignedBy: user?.name || 'Admin'
-      });
-      addToast(`Task assigned to ${emp.name}!`, 'success');
+      if (editingTask) {
+        await updateTaskInFirebase(editingTask.id, {
+          employeeId: emp.id,
+          employeeName: emp.name,
+          employeePhone: emp.phone,
+          description,
+          dueDate
+        });
+        addToast(`Task updated for ${emp.name}!`, 'success');
+      } else {
+        await createTaskInFirebase({
+          employeeId: emp.id,
+          employeeName: emp.name,
+          employeePhone: emp.phone,
+          description,
+          dueDate,
+          assignedBy: user?.name || 'Admin'
+        });
+        addToast(`Task assigned to ${emp.name}!`, 'success');
+      }
       setIsAssignModalOpen(false);
+      setEditingTask(null);
     } catch (err) {
-      addToast(err.message || 'Failed to assign task', 'error');
+      addToast(err.message || 'Failed to save task', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -442,14 +468,24 @@ export function Tasks() {
                           </button>
 
                           {isAdmin && (
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={() => handleDeleteTask(task)}
-                              title="Delete task"
-                            >
-                              <Trash2 size={13} />
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => openEditModal(task)}
+                                title="Edit task"
+                              >
+                                <Edit3 size={13} />
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-danger btn-sm"
+                                onClick={() => handleDeleteTask(task)}
+                                title="Delete task"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </>
                           )}
                         </div>
                       </td>
@@ -658,10 +694,12 @@ export function Tasks() {
               <div>
                 <h3 className="modal-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <ClipboardList size={18} color="var(--primary-orange)" />
-                  <span>Assign Task</span>
+                  <span>{editingTask ? 'Edit Task' : 'Assign Task'}</span>
                 </h3>
                 <p className="modal-subtitle">
-                  Select a registered employee and assign a task with a due date
+                  {editingTask
+                    ? 'Update the assigned employee, task description, or due date'
+                    : 'Select a registered employee and assign a task with a due date'}
                 </p>
               </div>
               <button type="button" className="btn-icon-only" onClick={closeAssignModal}>
@@ -762,12 +800,12 @@ export function Tasks() {
                   {isSubmitting ? (
                     <>
                       <Loader2 size={15} className="spin-icon" />
-                      <span>Assigning...</span>
+                      <span>{editingTask ? 'Saving...' : 'Assigning...'}</span>
                     </>
                   ) : (
                     <>
-                      <Plus size={15} />
-                      <span>Assign Task</span>
+                      {editingTask ? <Edit3 size={15} /> : <Plus size={15} />}
+                      <span>{editingTask ? 'Save Changes' : 'Assign Task'}</span>
                     </>
                   )}
                 </button>
