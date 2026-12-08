@@ -20,8 +20,9 @@ import {
 
 export function Sidebar({ isCollapsed = false, onToggleCollapse }) {
   const { customers, metrics } = useCustomers();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const isAdmin = user?.role === 'admin';
 
   // Keyboard shortcut Ctrl+B / Cmd+B to toggle sidebar
   useEffect(() => {
@@ -179,21 +180,23 @@ export function Sidebar({ isCollapsed = false, onToggleCollapse }) {
           <span className="sidebar-section-dash" />
         </div>
 
-        <NavLink
-          to="/employee"
-          className={({ isActive }) => `nav-link-pill ${isActive ? 'active' : ''}`}
-          title="Employee"
-        >
-          {({ isActive }) => (
-            <>
-              <div className="nav-pill-left">
-                <UserCheck size={18} />
-                <span>Employee</span>
-              </div>
-              {isActive && <ChevronRight size={13} className="nav-active-caret" />}
-            </>
-          )}
-        </NavLink>
+        {isAdmin && (
+          <NavLink
+            to="/employee"
+            className={({ isActive }) => `nav-link-pill ${isActive ? 'active' : ''}`}
+            title="Employee"
+          >
+            {({ isActive }) => (
+              <>
+                <div className="nav-pill-left">
+                  <UserCheck size={18} />
+                  <span>Employee</span>
+                </div>
+                {isActive && <ChevronRight size={13} className="nav-active-caret" />}
+              </>
+            )}
+          </NavLink>
+        )}
 
         <NavLink
           to="/reports"

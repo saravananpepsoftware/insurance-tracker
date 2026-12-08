@@ -31,7 +31,9 @@ import './styles/responsive.css';
 import './styles/dark-mode.css';
 
 function AuthenticatedApp() {
+  const { user } = useAuth();
   const { popupNotification, closeAppNotification } = useCustomers();
+  const isAdmin = user?.role === 'admin';
   const [isCustomerModalOpen, setIsCustomerModalOpen] = useState(false);
   const [customerToEdit, setCustomerToEdit] = useState(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
@@ -103,7 +105,10 @@ function AuthenticatedApp() {
             />
             <Route path="/payments" element={<Payments />} />
             <Route path="/renewals" element={<Renewals />} />
-            <Route path="/employee" element={<Employee />} />
+            <Route
+              path="/employee"
+              element={isAdmin ? <Employee /> : <Navigate to="/" replace />}
+            />
             <Route path="/reports" element={<Reports onOpenAddCustomer={handleOpenAddCustomer} />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/login" element={<Navigate to="/" replace />} />
