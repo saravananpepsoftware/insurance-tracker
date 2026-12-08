@@ -94,6 +94,7 @@ export function CustomerProvider({ children }) {
       console.warn('Saving locally due to Firebase error:', err);
       const total = Math.max(0, Number(formData.totalAmount) || 0);
       const partial = Math.max(0, Number(formData.partialAmount) || 0);
+      const commission = Math.max(0, Number(formData.commission) || 0);
       const remaining = calculateRemaining(total, partial);
       const paymentStatus = getPaymentStatus(total, partial);
       const newId = 'cust-' + Date.now();
@@ -107,6 +108,7 @@ export function CustomerProvider({ children }) {
         totalAmount: total,
         partialAmount: partial,
         remainingAmount: remaining,
+        commission,
         paymentStatus,
         policyStartDate: formData.policyStartDate,
         policyEndDate: formData.policyEndDate,
@@ -140,6 +142,7 @@ export function CustomerProvider({ children }) {
       console.warn('Updating locally due to Firebase error:', err);
       const total = Math.max(0, Number(formData.totalAmount) || 0);
       const partial = Math.max(0, Number(formData.partialAmount) || 0);
+      const commission = Math.max(0, Number(formData.commission) || 0);
       const remaining = calculateRemaining(total, partial);
       const paymentStatus = getPaymentStatus(total, partial);
 
@@ -152,6 +155,7 @@ export function CustomerProvider({ children }) {
         totalAmount: total,
         partialAmount: partial,
         remainingAmount: remaining,
+        commission,
         paymentStatus,
         policyStartDate: formData.policyStartDate,
         policyEndDate: formData.policyEndDate,

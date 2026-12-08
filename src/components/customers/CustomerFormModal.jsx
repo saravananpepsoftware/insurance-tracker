@@ -32,6 +32,7 @@ export function CustomerFormModal({ isOpen, onClose, customerToEdit = null }) {
     insuranceType: 'Motor Insurance',
     totalAmount: '',
     partialAmount: '',
+    commission: '',
     policyStartDate: formatDateForInput(),
     policyEndDate: getDateWithDayOffset(365)
   });
@@ -61,6 +62,7 @@ export function CustomerFormModal({ isOpen, onClose, customerToEdit = null }) {
         insuranceType: customerToEdit.insuranceType || 'Motor Insurance',
         totalAmount: customerToEdit.totalAmount?.toString() || '',
         partialAmount: customerToEdit.partialAmount?.toString() || '',
+        commission: customerToEdit.commission?.toString() || '',
         policyStartDate: customerToEdit.policyStartDate || formatDateForInput(),
         policyEndDate: customerToEdit.policyEndDate || getDateWithDayOffset(365)
       });
@@ -75,6 +77,7 @@ export function CustomerFormModal({ isOpen, onClose, customerToEdit = null }) {
         insuranceType: 'Motor Insurance',
         totalAmount: '',
         partialAmount: '0',
+        commission: '',
         policyStartDate: formatDateForInput(),
         policyEndDate: getDateWithDayOffset(365)
       });
@@ -178,6 +181,10 @@ export function CustomerFormModal({ isOpen, onClose, customerToEdit = null }) {
       errs.partialAmount = 'Paid amount cannot be negative';
     } else if (parseFloat(formData.partialAmount) > parseFloat(formData.totalAmount)) {
       errs.partialAmount = 'Paid amount cannot exceed total amount';
+    }
+
+    if (formData.commission !== '' && (isNaN(formData.commission) || parseFloat(formData.commission) < 0)) {
+      errs.commission = 'Commission cannot be negative';
     }
 
     if (!formData.policyStartDate) {
@@ -410,7 +417,7 @@ export function CustomerFormModal({ isOpen, onClose, customerToEdit = null }) {
                 <CreditCard size={15} color="var(--primary-orange)" />
                 <span>Payment Details (INR ₹)</span>
               </div>
-              <div className="form-grid-3">
+              <div className="form-grid-2">
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label required">Total Amount (₹)</label>
                   <input
@@ -456,6 +463,21 @@ export function CustomerFormModal({ isOpen, onClose, customerToEdit = null }) {
                   <div className="form-helper">
                     Status: <strong>{calculatedStatus}</strong>
                   </div>
+                </div>
+
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label className="form-label">Commission (₹)</label>
+                  <input
+                    type="number"
+                    name="commission"
+                    className="form-input"
+                    placeholder="0"
+                    min="0"
+                    step="any"
+                    value={formData.commission}
+                    onChange={handleInputChange}
+                  />
+                  {errors.commission && <div className="form-error">{errors.commission}</div>}
                 </div>
               </div>
             </div>

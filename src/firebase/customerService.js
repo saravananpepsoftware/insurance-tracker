@@ -100,6 +100,7 @@ export function subscribeToCustomers(onData, onError) {
 export async function addCustomerToFirebase(formData, pdfFile) {
   const total = Math.max(0, Number(formData.totalAmount) || 0);
   const partial = Math.max(0, Number(formData.partialAmount) || 0);
+  const commission = Math.max(0, Number(formData.commission) || 0);
   const remaining = calculateRemaining(total, partial);
   const paymentStatus = getPaymentStatus(total, partial);
 
@@ -161,6 +162,7 @@ export async function addCustomerToFirebase(formData, pdfFile) {
     partialAmount: partial,
     paidAmount: partial,
     remainingAmount: remaining,
+    commission,
     paymentStatus,
     policyStartDate: formData.policyStartDate,
     policyEndDate: formData.policyEndDate,
@@ -194,6 +196,7 @@ export async function addCustomerToFirebase(formData, pdfFile) {
 export async function updateCustomerInFirebase(id, existing, formData, newPdfFile, removePdf = false) {
   const total = Math.max(0, Number(formData.totalAmount) || 0);
   const partial = Math.max(0, Number(formData.partialAmount) || 0);
+  const commission = Math.max(0, Number(formData.commission) || 0);
   const remaining = calculateRemaining(total, partial);
   const paymentStatus = getPaymentStatus(total, partial);
 
@@ -306,6 +309,7 @@ export async function updateCustomerInFirebase(id, existing, formData, newPdfFil
     partialAmount: partial,
     paidAmount: partial,
     remainingAmount: remaining,
+    commission,
     paymentStatus,
     policyStartDate: formData.policyStartDate,
     policyEndDate: formData.policyEndDate,
