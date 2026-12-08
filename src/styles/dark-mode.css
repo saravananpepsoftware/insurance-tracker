@@ -1137,6 +1137,12 @@ body[data-theme="dark"],
   border-left: 1px solid #333333 !important;
 }
 
+[data-theme="dark"] .mobile-navbar-more-btn {
+  background-color: #262626 !important;
+  border-color: #383838 !important;
+  color: #E2E8F0 !important;
+}
+
 [data-theme="dark"] .mobile-drawer-header,
 [data-theme="dark"] .mobile-drawer-footer {
   border-color: #333333 !important;

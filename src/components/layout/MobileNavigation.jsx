@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import React from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useCustomers } from '../../context/CustomerContext';
 import { useAuth } from '../../context/AuthContext';
 import brandLogoImg from '../../assets/navbar-brand-logo.png';
@@ -9,7 +9,6 @@ import {
   CreditCard,
   RefreshCw,
   ClipboardList,
-  Menu,
   X,
   UserCheck,
   BarChart3,
@@ -17,19 +16,19 @@ import {
   LogOut
 } from 'lucide-react';
 
-export function MobileNavigation() {
+export function MobileNavigation({ isDrawerOpen = false, onCloseDrawer }) {
   const { metrics } = useCustomers();
   const { user, logout } = useAuth();
-  const location = useLocation();
   const navigate = useNavigate();
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const isAdmin = user?.role === 'admin';
-  const isMenuRouteActive =
-    location.pathname.startsWith('/employee') || location.pathname.startsWith('/reports');
+
+  const closeDrawer = () => {
+    if (onCloseDrawer) onCloseDrawer();
+  };
 
   const handleLogout = () => {
-    setIsDrawerOpen(false);
+    closeDrawer();
     logout();
     navigate('/login', { replace: true });
   };
@@ -41,7 +40,7 @@ export function MobileNavigation() {
           to="/"
           end
           className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
-          onClick={() => setIsDrawerOpen(false)}
+          onClick={closeDrawer}
         >
           <LayoutDashboard size={18} />
           <span>Home</span>
@@ -50,7 +49,7 @@ export function MobileNavigation() {
         <NavLink
           to="/customers"
           className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
-          onClick={() => setIsDrawerOpen(false)}
+          onClick={closeDrawer}
         >
           <Users size={18} />
           <span>Customers</span>
@@ -59,7 +58,7 @@ export function MobileNavigation() {
         <NavLink
           to="/payments"
           className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
-          onClick={() => setIsDrawerOpen(false)}
+          onClick={closeDrawer}
         >
           <CreditCard size={18} />
           <span>Payments</span>
@@ -68,7 +67,7 @@ export function MobileNavigation() {
         <NavLink
           to="/renewals"
           className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
-          onClick={() => setIsDrawerOpen(false)}
+          onClick={closeDrawer}
         >
           <RefreshCw size={18} />
           <span>Renewals</span>
@@ -82,28 +81,18 @@ export function MobileNavigation() {
         <NavLink
           to="/tasks"
           className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
-          onClick={() => setIsDrawerOpen(false)}
+          onClick={closeDrawer}
         >
           <ClipboardList size={18} />
           <span>Tasks</span>
         </NavLink>
-
-        <button
-          type="button"
-          className={`mobile-nav-item mobile-nav-menu-btn ${isDrawerOpen || isMenuRouteActive ? 'active' : ''}`}
-          onClick={() => setIsDrawerOpen((prev) => !prev)}
-          aria-label="Open Slide Menu"
-        >
-          <Menu size={18} />
-          <span>Menu</span>
-        </button>
       </nav>
 
       {/* Mobile Slide Bar Drawer */}
       {isDrawerOpen && (
         <div
           className="mobile-drawer-overlay"
-          onClick={() => setIsDrawerOpen(false)}
+          onClick={closeDrawer}
           role="dialog"
           aria-modal="true"
           aria-label="Mobile Slide Menu"
@@ -127,7 +116,7 @@ export function MobileNavigation() {
               <button
                 type="button"
                 className="mobile-drawer-close"
-                onClick={() => setIsDrawerOpen(false)}
+                onClick={closeDrawer}
                 aria-label="Close Slide Menu"
               >
                 <X size={18} />
@@ -141,7 +130,7 @@ export function MobileNavigation() {
                 <NavLink
                   to="/employee"
                   className={({ isActive }) => `mobile-drawer-link ${isActive ? 'active' : ''}`}
-                  onClick={() => setIsDrawerOpen(false)}
+                  onClick={closeDrawer}
                 >
                   <div className="mobile-drawer-link-left">
                     <UserCheck size={18} />
@@ -154,7 +143,7 @@ export function MobileNavigation() {
               <NavLink
                 to="/reports"
                 className={({ isActive }) => `mobile-drawer-link ${isActive ? 'active' : ''}`}
-                onClick={() => setIsDrawerOpen(false)}
+                onClick={closeDrawer}
               >
                 <div className="mobile-drawer-link-left">
                   <BarChart3 size={18} />

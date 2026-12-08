@@ -840,6 +840,7 @@
 }
 
 .mobile-bottom-nav,
-.mobile-drawer-overlay {
+.mobile-drawer-overlay,
+.mobile-navbar-more-btn {
   display: none;
 }

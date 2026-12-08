@@ -178,6 +178,21 @@
     font-size: 12px !important;
   }
 
+  .mobile-navbar-more-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    border: 1px solid #E2E8F0 !important;
+    background-color: #F8FAFC !important;
+    color: #334155 !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    padding: 0 !important;
+  }
+
   /* Compact Mobile Profile Dropdown */
   .navbar-user-dropdown,
   .user-profile-dropdown {

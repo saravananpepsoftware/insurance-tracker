@@ -9,10 +9,11 @@ import {
   LogOut,
   UserCheck,
   Sun,
-  Moon
+  Moon,
+  MoreVertical
 } from 'lucide-react';
 
-export function Navbar({ onOpenAddCustomer }) {
+export function Navbar({ onOpenAddCustomer, onOpenMobileMenu }) {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -226,6 +227,19 @@ export function Navbar({ onOpenAddCustomer }) {
                 </div>
               )}
             </div>
+
+            {/* Mobile Top-Right 3-Dot Menu Button */}
+            {onOpenMobileMenu && (
+              <button
+                type="button"
+                className="mobile-navbar-more-btn"
+                onClick={onOpenMobileMenu}
+                aria-label="Open menu"
+                title="Menu (Employee & Reports)"
+              >
+                <MoreVertical size={18} />
+              </button>
+            )}
           </div>
         </div>
       </div>

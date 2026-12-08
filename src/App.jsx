@@ -37,6 +37,7 @@ function AuthenticatedApp() {
   const isAdmin = user?.role === 'admin';
   const [isCustomerModalOpen, setIsCustomerModalOpen] = useState(false);
   const [customerToEdit, setCustomerToEdit] = useState(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     try {
       return localStorage.getItem('ashok_sidebar_collapsed') === 'true';
@@ -79,7 +80,10 @@ function AuthenticatedApp() {
 
       {/* Main Content Area */}
       <div className="main-wrapper">
-        <Navbar onOpenAddCustomer={handleOpenAddCustomer} />
+        <Navbar
+          onOpenAddCustomer={handleOpenAddCustomer}
+          onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
+        />
 
         <main style={{ flex: 1 }}>
           <Routes>
@@ -119,7 +123,10 @@ function AuthenticatedApp() {
         </main>
 
         {/* Mobile Fixed Bottom Navigation */}
-        <MobileNavigation />
+        <MobileNavigation
+          isDrawerOpen={isMobileMenuOpen}
+          onCloseDrawer={() => setIsMobileMenuOpen(false)}
+        />
       </div>
 
       {/* Global Add / Edit Customer Modal */}
