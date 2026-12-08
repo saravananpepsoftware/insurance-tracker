@@ -21,7 +21,9 @@ import {
   Search,
   X,
   Loader2,
-  Phone
+  Phone,
+  Eye,
+  ShieldCheck
 } from 'lucide-react';
 
 export function Tasks() {
@@ -42,6 +44,7 @@ export function Tasks() {
   const [dueDate, setDueDate] = useState(formatDateForInput());
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [viewingTask, setViewingTask] = useState(null);
 
   // Subscribe to tasks
   useEffect(() => {
@@ -419,6 +422,17 @@ export function Tasks() {
                         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                           <button
                             type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => setViewingTask(task)}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                            title="View full task details"
+                          >
+                            <Eye size={13} />
+                            <span>View</span>
+                          </button>
+
+                          <button
+                            type="button"
                             className={`btn btn-sm ${completed ? 'btn-secondary' : 'btn-primary'}`}
                             onClick={() => handleToggleStatus(task)}
                             style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
@@ -444,6 +458,188 @@ export function Tasks() {
                 })}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* View Task Details Modal */}
+      {viewingTask && (
+        <div className="modal-overlay" onClick={() => setViewingTask(null)}>
+          <div
+            className="modal-content"
+            style={{ maxWidth: '520px' }}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="modal-header">
+              <div>
+                <h3 className="modal-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <ClipboardList size={18} color="var(--primary-orange)" />
+                  <span>Task Details</span>
+                </h3>
+                <p className="modal-subtitle">
+                  Full task information assigned by {viewingTask.assignedBy || 'Admin'}
+                </p>
+              </div>
+              <button type="button" className="btn-icon-only" onClick={() => setViewingTask(null)}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {/* Status & Due Date Row */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '10px',
+                  padding: '12px 14px',
+                  borderRadius: '12px',
+                  border: '1px solid var(--card-border)'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span
+                    className={`table-status-clean ${viewingTask.status === 'Completed' ? 'status-paid' : 'status-partial'}`}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                  >
+                    {viewingTask.status === 'Completed' ? <CheckCircle2 size={13} /> : <Clock size={13} />}
+                    <span>{viewingTask.status === 'Completed' ? 'Completed' : 'Pending'}</span>
+                  </span>
+                  {isOverdue(viewingTask.dueDate, viewingTask.status) && (
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        backgroundColor: '#FEF2F2',
+                        color: '#DC2626',
+                        padding: '3px 8px',
+                        borderRadius: '9999px'
+                      }}
+                    >
+                      Overdue
+                    </span>
+                  )}
+                </div>
+
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontSize: '13px',
+                    fontWeight: 700,
+                    color: isOverdue(viewingTask.dueDate, viewingTask.status) ? '#DC2626' : 'var(--text-primary)'
+                  }}
+                >
+                  <Calendar size={14} color={isOverdue(viewingTask.dueDate, viewingTask.status) ? '#DC2626' : 'var(--primary-orange)'} />
+                  <span>Due: {viewingTask.dueDate ? formatIndianDate(viewingTask.dueDate) : '—'}</span>
+                </div>
+              </div>
+
+              {/* Task Description */}
+              <div className="form-section" style={{ marginBottom: 0 }}>
+                <div className="form-section-title" style={{ marginBottom: '8px' }}>
+                  <ClipboardList size={14} color="var(--primary-orange)" />
+                  <span>Task Description</span>
+                </div>
+                <div
+                  style={{
+                    fontSize: '14px',
+                    lineHeight: 1.6,
+                    color: 'var(--text-primary)',
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word'
+                  }}
+                >
+                  {viewingTask.description}
+                </div>
+              </div>
+
+              {/* Assignment Metadata */}
+              <div className="form-section" style={{ marginBottom: 0 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div>
+                    <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
+                      Assigned By
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                      <ShieldCheck size={14} color="var(--primary-orange)" />
+                      <span>{viewingTask.assignedBy || 'Admin'}</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
+                      Assigned To
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                      <User size={14} color="var(--primary-orange)" />
+                      <span>{viewingTask.employeeName || 'Employee'}</span>
+                    </div>
+                    {viewingTask.employeePhone && (
+                      <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px', paddingLeft: '20px' }}>
+                        {viewingTask.employeePhone}
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
+                      Assigned On
+                    </div>
+                    <div style={{ marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                      {viewingTask.createdAt ? formatIndianDate(viewingTask.createdAt) : '—'}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
+                      {viewingTask.status === 'Completed' ? 'Completed On' : 'Due Date'}
+                    </div>
+                    <div style={{ marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                      {viewingTask.status === 'Completed'
+                        ? (viewingTask.completedAt ? formatIndianDate(viewingTask.completedAt) : 'Completed')
+                        : (viewingTask.dueDate ? formatIndianDate(viewingTask.dueDate) : '—')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setViewingTask(null)}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                className={`btn ${viewingTask.status === 'Completed' ? 'btn-secondary' : 'btn-primary'}`}
+                onClick={async () => {
+                  const target = viewingTask;
+                  await handleToggleStatus(target);
+                  setViewingTask((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          status: prev.status === 'Completed' ? 'Pending' : 'Completed',
+                          completedAt: prev.status === 'Completed' ? null : new Date().toISOString()
+                        }
+                      : null
+                  );
+                }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+              >
+                <CheckCircle2 size={15} />
+                <span>{viewingTask.status === 'Completed' ? 'Reopen Task' : 'Mark as Completed'}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -585,3 +781,4 @@ export function Tasks() {
 }
 
 export default Tasks;
+
