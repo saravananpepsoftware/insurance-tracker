@@ -48,7 +48,11 @@ export function Login() {
     setError('');
 
     if (!email.trim()) {
-      setError(`Please enter your ${portalType === 'staff' ? 'staff' : 'admin'} email ID.`);
+      setError(
+        portalType === 'staff'
+          ? 'Please enter your staff email ID or phone number.'
+          : 'Please enter your admin email ID.'
+      );
       return;
     }
     if (!password.trim()) {
@@ -262,10 +266,10 @@ export function Login() {
             {/* Form */}
             <form onSubmit={handleSubmit} noValidate>
               <div className="login-fields-container">
-                {/* Email Field */}
+                {/* Email / Phone Field */}
                 <div className="login-input-group">
                   <label className="login-field-label" htmlFor="portalEmail">
-                    {portalType === 'staff' ? 'Staff Email ID' : 'Admin Email ID'}
+                    {portalType === 'staff' ? 'Staff Email ID or Phone Number' : 'Admin Email ID'}
                   </label>
                   <div className="login-input-shell">
                     <span className="login-input-leading-icon">
@@ -273,9 +277,9 @@ export function Login() {
                     </span>
                     <input
                       id="portalEmail"
-                      type="email"
+                      type={portalType === 'staff' ? 'text' : 'email'}
                       className="login-native-input"
-                      placeholder="Enter your email ID"
+                      placeholder={portalType === 'staff' ? 'Enter email ID or phone number' : 'Enter your email ID'}
                       value={email}
                       onChange={(e) => {
                         setEmail(e.target.value);

@@ -11,6 +11,7 @@ import {
   CreditCard,
   RefreshCw,
   BarChart3,
+  UserCheck,
   ChevronRight,
   ChevronLeft,
   ChevronDown,
@@ -177,6 +178,22 @@ export function Sidebar({ isCollapsed = false, onToggleCollapse }) {
           <span>MANAGEMENT</span>
           <span className="sidebar-section-dash" />
         </div>
+
+        <NavLink
+          to="/employee"
+          className={({ isActive }) => `nav-link-pill ${isActive ? 'active' : ''}`}
+          title="Employee"
+        >
+          {({ isActive }) => (
+            <>
+              <div className="nav-pill-left">
+                <UserCheck size={18} />
+                <span>Employee</span>
+              </div>
+              {isActive && <ChevronRight size={13} className="nav-active-caret" />}
+            </>
+          )}
+        </NavLink>
 
         <NavLink
           to="/reports"

@@ -20,6 +20,7 @@ import { Payments } from './pages/Payments';
 import { Renewals } from './pages/Renewals';
 import { Settings } from './pages/Settings';
 import { Reports } from './pages/Reports';
+import { Employee } from './pages/Employee';
 
 // Styles
 import './styles/variables.css';
@@ -102,6 +103,7 @@ function AuthenticatedApp() {
             />
             <Route path="/payments" element={<Payments />} />
             <Route path="/renewals" element={<Renewals />} />
+            <Route path="/employee" element={<Employee />} />
             <Route path="/reports" element={<Reports onOpenAddCustomer={handleOpenAddCustomer} />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/login" element={<Navigate to="/" replace />} />

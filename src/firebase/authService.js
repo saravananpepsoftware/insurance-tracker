@@ -12,6 +12,7 @@ import { db } from './config.js';
 
 export const ADMINS_COLLECTION = 'admins';
 export const STAFF_COLLECTION = 'staff';
+export const EMPLOYEE_COLLECTION = 'emplyee';
 
 export const DEFAULT_ADMIN = {
   id: 'admin_ashokinsurance',
@@ -200,16 +201,58 @@ export async function loginAdmin(email, password) {
  * @param {string} password
  * @returns {Promise<{ success: boolean, user?: object, error?: string }>}
  */
-export async function loginStaff(email, password) {
+export async function loginStaff(identifier, password) {
   try {
-    const normalizedEmail = (email || '').trim().toLowerCase();
+    const rawIdentifier = (identifier || '').trim();
+    const normalizedEmail = rawIdentifier.toLowerCase();
     const cleanPassword = (password || '').trim();
 
-    if (!normalizedEmail || !cleanPassword) {
-      return { success: false, error: 'Please enter both staff email and password.' };
+    if (!rawIdentifier || !cleanPassword) {
+      return { success: false, error: 'Please enter both staff email/phone and password.' };
     }
 
-    // Ensure default staff exists in the staff Firestore collection
+    // 1. Check if it's an employee logging in via Phone Number in 'emplyee' collection
+    if (!rawIdentifier.includes('@')) {
+      const empRef = collection(db, EMPLOYEE_COLLECTION);
+      const empQuery = query(empRef, where('phone', '==', rawIdentifier));
+      const empSnap = await getDocs(empQuery);
+
+      if (!empSnap.empty) {
+        const empDoc = empSnap.docs[0];
+        const empData = empDoc.data();
+
+        if (empData.password !== cleanPassword) {
+          return {
+            success: false,
+            error: 'Incorrect employee password. Please verify your credentials and try again.'
+          };
+        }
+
+        try {
+          await updateDoc(doc(db, EMPLOYEE_COLLECTION, empDoc.id), {
+            lastLogin: new Date().toISOString()
+          });
+        } catch (e) {
+          console.warn('Could not update employee lastLogin:', e);
+        }
+
+        return {
+          success: true,
+          user: {
+            id: empDoc.id,
+            name: empData.name || 'Employee',
+            phone: empData.phone,
+            email: empData.phone,
+            role: 'staff',
+            portal: 'staff',
+            isEmployee: true,
+            lastLogin: new Date().toISOString()
+          }
+        };
+      }
+    }
+
+    // 2. Ensure default staff exists in the staff Firestore collection
     await seedDefaultStaff();
 
     // Query staff collection by email
@@ -243,7 +286,7 @@ export async function loginStaff(email, password) {
       }
       return {
         success: false,
-        error: 'No staff account found with this email in the staff collection.'
+        error: 'No staff or employee account found with these credentials.'
       };
     }
 
