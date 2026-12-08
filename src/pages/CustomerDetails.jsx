@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useCustomers } from '../context/CustomerContext';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { formatCurrency, formatFileSize } from '../utils/formatCurrency';
 import { formatIndianDate, calculateDaysRemaining, getUrgencyInfo } from '../utils/dateUtils';
@@ -48,8 +49,10 @@ import {
 export function CustomerDetails({ onOpenEditCustomer }) {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { addToast } = useToast();
   const { getCustomerById, deleteCustomer, recordRenewalReminder, dispatchCustomerReminder } = useCustomers();
+  const isAdmin = user?.role === 'admin';
 
   const customer = getCustomerById(id);
 
@@ -748,7 +751,7 @@ export function CustomerDetails({ onOpenEditCustomer }) {
                 </div>
 
                 {/* Bottom Commission & Current Status Rows */}
-                {Number(customer.commission) > 0 && (
+                {isAdmin && Number(customer.commission) > 0 && (
                   <div className="financial-status-footer" style={{ marginBottom: '8px' }}>
                     <span style={{ fontSize: '13.5px', color: '#64748B', fontWeight: 600 }}>Commission</span>
                     <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--primary-orange)' }}>

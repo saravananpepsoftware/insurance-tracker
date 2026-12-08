@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useCustomers } from '../../context/CustomerContext';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { formatCurrency, formatFileSize } from '../../utils/formatCurrency';
 import { calculateRemaining, getPaymentStatus } from '../../utils/calculations';
@@ -23,7 +24,9 @@ const MAX_PDF_SIZE_BYTES = 2 * 1024 * 1024; // 2MB limit
 
 export function CustomerFormModal({ isOpen, onClose, customerToEdit = null }) {
   const { addCustomer, updateCustomer, companies, addCompany } = useCustomers();
+  const { user } = useAuth();
   const { addToast } = useToast();
+  const isAdmin = user?.role === 'admin';
 
   const [formData, setFormData] = useState({
     name: '',
@@ -183,7 +186,7 @@ export function CustomerFormModal({ isOpen, onClose, customerToEdit = null }) {
       errs.partialAmount = 'Paid amount cannot exceed total amount';
     }
 
-    if (formData.commission !== '' && (isNaN(formData.commission) || parseFloat(formData.commission) < 0)) {
+    if (isAdmin && formData.commission !== '' && (isNaN(formData.commission) || parseFloat(formData.commission) < 0)) {
       errs.commission = 'Commission cannot be negative';
     }
 
@@ -417,7 +420,7 @@ export function CustomerFormModal({ isOpen, onClose, customerToEdit = null }) {
                 <CreditCard size={15} color="var(--primary-orange)" />
                 <span>Payment Details (INR ₹)</span>
               </div>
-              <div className="form-grid-2">
+              <div className={isAdmin ? 'form-grid-2' : 'form-grid-3'}>
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label required">Total Amount (₹)</label>
                   <input
@@ -465,20 +468,22 @@ export function CustomerFormModal({ isOpen, onClose, customerToEdit = null }) {
                   </div>
                 </div>
 
-                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label">Commission (₹)</label>
-                  <input
-                    type="number"
-                    name="commission"
-                    className="form-input"
-                    placeholder="0"
-                    min="0"
-                    step="any"
-                    value={formData.commission}
-                    onChange={handleInputChange}
-                  />
-                  {errors.commission && <div className="form-error">{errors.commission}</div>}
-                </div>
+                {isAdmin && (
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Commission (₹)</label>
+                    <input
+                      type="number"
+                      name="commission"
+                      className="form-input"
+                      placeholder="0"
+                      min="0"
+                      step="any"
+                      value={formData.commission}
+                      onChange={handleInputChange}
+                    />
+                    {errors.commission && <div className="form-error">{errors.commission}</div>}
+                  </div>
+                )}
               </div>
             </div>
 
