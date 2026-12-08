@@ -334,168 +334,310 @@ export function Tasks() {
           />
         </div>
       ) : (
-        <div className="app-card" style={{ overflow: 'hidden' }}>
-          <div className="table-responsive">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  {isAdmin && <th>EMPLOYEE</th>}
-                  <th>TASK DESCRIPTION</th>
-                  <th>DUE DATE</th>
-                  <th>STATUS</th>
-                  <th style={{ textAlign: 'right' }}>ACTIONS</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredTasks.map((task) => {
-                  const completed = task.status === 'Completed';
-                  const overdue = isOverdue(task.dueDate, task.status);
-                  return (
-                    <tr key={task.id}>
-                      {isAdmin && (
-                        <td>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <div
-                              style={{
-                                width: '32px',
-                                height: '32px',
-                                borderRadius: '50%',
-                                backgroundColor: 'var(--light-orange)',
-                                color: 'var(--primary-orange)',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                fontWeight: 800,
-                                fontSize: '12.5px',
-                                flexShrink: 0
-                              }}
-                            >
-                              {task.employeeName ? task.employeeName.charAt(0).toUpperCase() : 'E'}
-                            </div>
-                            <div>
-                              <div style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--text-primary)' }}>
-                                {task.employeeName}
+        <>
+          {/* Desktop Table */}
+          <div className="app-card desktop-only" style={{ overflow: 'hidden' }}>
+            <div className="table-responsive">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    {isAdmin && <th>EMPLOYEE</th>}
+                    <th>TASK DESCRIPTION</th>
+                    <th>DUE DATE</th>
+                    <th>STATUS</th>
+                    <th style={{ textAlign: 'right' }}>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredTasks.map((task) => {
+                    const completed = task.status === 'Completed';
+                    const overdue = isOverdue(task.dueDate, task.status);
+                    return (
+                      <tr
+                        key={task.id}
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => setViewingTask(task)}
+                      >
+                        {isAdmin && (
+                          <td>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                              <div
+                                style={{
+                                  width: '32px',
+                                  height: '32px',
+                                  borderRadius: '50%',
+                                  backgroundColor: 'var(--light-orange)',
+                                  color: 'var(--primary-orange)',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  fontWeight: 800,
+                                  fontSize: '12.5px',
+                                  flexShrink: 0
+                                }}
+                              >
+                                {task.employeeName ? task.employeeName.charAt(0).toUpperCase() : 'E'}
                               </div>
-                              {task.employeePhone && (
-                                <div style={{ fontSize: '11px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                  <Phone size={10} />
-                                  <span>{task.employeePhone}</span>
+                              <div>
+                                <div style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--text-primary)' }}>
+                                  {task.employeeName}
                                 </div>
-                              )}
+                                {task.employeePhone && (
+                                  <div style={{ fontSize: '11px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                    <Phone size={10} />
+                                    <span>{task.employeePhone}</span>
+                                  </div>
+                                )}
+                              </div>
                             </div>
+                          </td>
+                        )}
+
+                        <td style={{ maxWidth: '420px' }}>
+                          <div
+                            style={{
+                              fontWeight: 600,
+                              fontSize: '13.5px',
+                              color: completed ? 'var(--text-secondary)' : 'var(--text-primary)',
+                              textDecoration: completed ? 'line-through' : 'none',
+                              whiteSpace: 'pre-wrap'
+                            }}
+                          >
+                            {task.description}
+                          </div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '3px' }}>
+                            Assigned on {task.createdAt ? formatIndianDate(task.createdAt) : '—'}
                           </div>
                         </td>
-                      )}
 
-                      <td style={{ maxWidth: '420px' }}>
-                        <div
-                          style={{
-                            fontWeight: 600,
-                            fontSize: '13.5px',
-                            color: completed ? 'var(--text-secondary)' : 'var(--text-primary)',
-                            textDecoration: completed ? 'line-through' : 'none',
-                            whiteSpace: 'pre-wrap'
-                          }}
-                        >
-                          {task.description}
-                        </div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '3px' }}>
-                          Assigned on {task.createdAt ? formatIndianDate(task.createdAt) : '—'}
-                        </div>
-                      </td>
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          <div
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              fontSize: '13px',
+                              fontWeight: 600,
+                              color: overdue ? '#DC2626' : 'var(--text-primary)'
+                            }}
+                          >
+                            <Calendar size={13} color={overdue ? '#DC2626' : 'var(--primary-orange)'} />
+                            <span>{task.dueDate ? formatIndianDate(task.dueDate) : '—'}</span>
+                            {overdue && (
+                              <span
+                                style={{
+                                  fontSize: '10px',
+                                  fontWeight: 700,
+                                  backgroundColor: '#FEF2F2',
+                                  color: '#DC2626',
+                                  padding: '2px 6px',
+                                  borderRadius: '9999px'
+                                }}
+                              >
+                                Overdue
+                              </span>
+                            )}
+                          </div>
+                        </td>
 
-                      <td>
-                        <div
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            fontSize: '13px',
-                            fontWeight: 600,
-                            color: overdue ? '#DC2626' : 'var(--text-primary)'
-                          }}
-                        >
-                          <Calendar size={13} color={overdue ? '#DC2626' : 'var(--primary-orange)'} />
-                          <span>{task.dueDate ? formatIndianDate(task.dueDate) : '—'}</span>
-                          {overdue && (
-                            <span
-                              style={{
-                                fontSize: '10px',
-                                fontWeight: 700,
-                                backgroundColor: '#FEF2F2',
-                                color: '#DC2626',
-                                padding: '2px 6px',
-                                borderRadius: '9999px'
-                              }}
+                        <td>
+                          <span
+                            className={`table-status-clean ${completed ? 'status-paid' : 'status-partial'}`}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', whiteSpace: 'nowrap' }}
+                          >
+                            {completed ? <CheckCircle2 size={13} /> : <Clock size={13} />}
+                            <span>{completed ? 'Completed' : 'Pending'}</span>
+                          </span>
+                        </td>
+
+                        <td style={{ textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={() => setViewingTask(task)}
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                              title="View full task details"
                             >
-                              Overdue
-                            </span>
-                          )}
-                        </div>
-                      </td>
+                              <Eye size={13} />
+                              <span>View</span>
+                            </button>
 
-                      <td>
-                        <span
-                          className={`table-status-clean ${completed ? 'status-paid' : 'status-partial'}`}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
-                        >
-                          {completed ? <CheckCircle2 size={13} /> : <Clock size={13} />}
-                          <span>{completed ? 'Completed' : 'Pending'}</span>
-                        </span>
-                      </td>
+                            <button
+                              type="button"
+                              className={`btn btn-sm ${completed ? 'btn-secondary' : 'btn-primary'}`}
+                              onClick={() => handleToggleStatus(task)}
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                            >
+                              <CheckCircle2 size={13} />
+                              <span>{completed ? 'Reopen' : 'Mark Done'}</span>
+                            </button>
 
-                      <td style={{ textAlign: 'right' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            onClick={() => setViewingTask(task)}
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
-                            title="View full task details"
-                          >
-                            <Eye size={13} />
-                            <span>View</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            className={`btn btn-sm ${completed ? 'btn-secondary' : 'btn-primary'}`}
-                            onClick={() => handleToggleStatus(task)}
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
-                          >
-                            <CheckCircle2 size={13} />
-                            <span>{completed ? 'Reopen' : 'Mark Done'}</span>
-                          </button>
-
-                          {isAdmin && (
-                            <>
-                              <button
-                                type="button"
-                                className="btn btn-secondary btn-sm"
-                                onClick={() => openEditModal(task)}
-                                title="Edit task"
-                              >
-                                <Edit3 size={13} />
-                              </button>
-                              <button
-                                type="button"
-                                className="btn btn-danger btn-sm"
-                                onClick={() => handleDeleteTask(task)}
-                                title="Delete task"
-                              >
-                                <Trash2 size={13} />
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                            {isAdmin && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  onClick={() => openEditModal(task)}
+                                  title="Edit task"
+                                >
+                                  <Edit3 size={13} />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn btn-danger btn-sm"
+                                  onClick={() => handleDeleteTask(task)}
+                                  title="Delete task"
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+
+          {/* Mobile Card List (Zero table clipping / date wrapping) */}
+          <div className="mobile-only mobile-renewal-card-list">
+            {filteredTasks.map((task) => {
+              const completed = task.status === 'Completed';
+              const overdue = isOverdue(task.dueDate, task.status);
+              return (
+                <div
+                  key={task.id}
+                  className="mobile-renewal-card"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => setViewingTask(task)}
+                >
+                  <div className="mobile-renewal-card-top">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                      <div
+                        style={{
+                          width: '34px',
+                          height: '34px',
+                          borderRadius: '50%',
+                          backgroundColor: 'var(--light-orange)',
+                          color: 'var(--primary-orange)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontWeight: 800,
+                          fontSize: '13px',
+                          flexShrink: 0
+                        }}
+                      >
+                        {task.employeeName ? task.employeeName.charAt(0).toUpperCase() : 'E'}
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {isAdmin ? task.employeeName : `By ${task.assignedBy || 'Admin'}`}
+                        </div>
+                        {isAdmin && task.employeePhone && (
+                          <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <Phone size={10} />
+                            <span>{task.employeePhone}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <span
+                      className={`table-status-clean ${completed ? 'status-paid' : 'status-partial'}`}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}
+                    >
+                      {completed ? <CheckCircle2 size={12} /> : <Clock size={12} />}
+                      <span>{completed ? 'Completed' : 'Pending'}</span>
+                    </span>
+                  </div>
+
+                  <div style={{ padding: '10px 0', borderBottom: '1px solid var(--card-border-subtle)' }}>
+                    <div
+                      style={{
+                        fontWeight: 600,
+                        fontSize: '13.5px',
+                        color: completed ? 'var(--text-secondary)' : 'var(--text-primary)',
+                        textDecoration: completed ? 'line-through' : 'none',
+                        marginBottom: '6px'
+                      }}
+                    >
+                      {task.description}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', fontSize: '12px' }}>
+                      <span style={{ color: 'var(--text-secondary)' }}>
+                        Assigned: {task.createdAt ? formatIndianDate(task.createdAt) : '—'}
+                      </span>
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          fontWeight: 700,
+                          color: overdue ? '#DC2626' : 'var(--text-primary)'
+                        }}
+                      >
+                        <Calendar size={12} color={overdue ? '#DC2626' : 'var(--primary-orange)'} />
+                        <span>Due: {task.dueDate ? formatIndianDate(task.dueDate) : '—'}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', paddingTop: '10px' }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div style={{ display: 'flex', gap: '6px', flex: 1 }}>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => setViewingTask(task)}
+                        style={{ flex: 1, justifyContent: 'center' }}
+                      >
+                        <Eye size={13} />
+                        <span>View</span>
+                      </button>
+                      <button
+                        type="button"
+                        className={`btn btn-sm ${completed ? 'btn-secondary' : 'btn-primary'}`}
+                        onClick={() => handleToggleStatus(task)}
+                        style={{ flex: 1, justifyContent: 'center' }}
+                      >
+                        <CheckCircle2 size={13} />
+                        <span>{completed ? 'Reopen' : 'Done'}</span>
+                      </button>
+                    </div>
+
+                    {isAdmin && (
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => openEditModal(task)}
+                          title="Edit task"
+                        >
+                          <Edit3 size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          onClick={() => handleDeleteTask(task)}
+                          title="Delete task"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
       )}
 
       {/* View Task Details Modal */}

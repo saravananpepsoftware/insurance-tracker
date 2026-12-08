@@ -19,7 +19,9 @@ import {
   X,
   ShieldCheck,
   Loader2,
-  KeyRound
+  KeyRound,
+  Calendar,
+  ChevronRight
 } from 'lucide-react';
 
 export function Employee() {
@@ -39,6 +41,8 @@ export function Employee() {
 
   // Per-row password visibility state
   const [visiblePasswords, setVisiblePasswords] = useState({});
+  const [viewingEmployee, setViewingEmployee] = useState(null);
+  const [showDetailPassword, setShowDetailPassword] = useState(false);
 
   useEffect(() => {
     const unsubscribe = subscribeToEmployees(
@@ -212,95 +216,300 @@ export function Employee() {
           />
         </div>
       ) : (
-        <div className="app-card" style={{ overflow: 'hidden' }}>
-          <div className="table-responsive">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>EMPLOYEE NAME</th>
-                  <th>PHONE NUMBER</th>
-                  <th>PASSWORD</th>
-                  <th>CREATED ON</th>
-                  <th style={{ textAlign: 'right' }}>ACTIONS</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredEmployees.map((emp) => {
-                  const isPwVisible = !!visiblePasswords[emp.id];
-                  return (
-                    <tr key={emp.id}>
-                      <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <div
-                            style={{
-                              width: '34px',
-                              height: '34px',
-                              borderRadius: '50%',
-                              backgroundColor: 'var(--light-orange)',
-                              color: 'var(--primary-orange)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontWeight: 800,
-                              fontSize: '13px',
-                              flexShrink: 0
-                            }}
-                          >
-                            {emp.name ? emp.name.charAt(0).toUpperCase() : 'E'}
-                          </div>
-                          <div>
-                            <div style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--text-primary)' }}>
-                              {emp.name}
+        <>
+          {/* Desktop Table */}
+          <div className="app-card desktop-only" style={{ overflow: 'hidden' }}>
+            <div className="table-responsive">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>EMPLOYEE NAME</th>
+                    <th>PHONE NUMBER</th>
+                    <th>PASSWORD</th>
+                    <th>CREATED ON</th>
+                    <th style={{ textAlign: 'right' }}>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredEmployees.map((emp) => {
+                    const isPwVisible = !!visiblePasswords[emp.id];
+                    return (
+                      <tr
+                        key={emp.id}
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => {
+                          setViewingEmployee(emp);
+                          setShowDetailPassword(false);
+                        }}
+                      >
+                        <td>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <div
+                              style={{
+                                width: '34px',
+                                height: '34px',
+                                borderRadius: '50%',
+                                backgroundColor: 'var(--light-orange)',
+                                color: 'var(--primary-orange)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontWeight: 800,
+                                fontSize: '13px',
+                                flexShrink: 0
+                              }}
+                            >
+                              {emp.name ? emp.name.charAt(0).toUpperCase() : 'E'}
                             </div>
-                            <div style={{ fontSize: '11px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                              <ShieldCheck size={11} color="#16A34A" />
-                              <span>Active Employee Login</span>
+                            <div>
+                              <div style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--text-primary)' }}>
+                                {emp.name}
+                              </div>
+                              <div style={{ fontSize: '11px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <ShieldCheck size={11} color="#16A34A" />
+                                <span>Active Employee Login</span>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </td>
-                      <td>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 600, fontSize: '13px' }}>
-                          <Phone size={13} color="var(--primary-orange)" />
-                          <span>{emp.phone}</span>
-                        </div>
-                      </td>
-                      <td>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontFamily: 'monospace', fontSize: '13px', fontWeight: 600 }}>
-                            {isPwVisible ? emp.password : '••••••••'}
-                          </span>
-                          <button
-                            type="button"
-                            className="btn-icon-only"
-                            onClick={() => toggleRowPassword(emp.id)}
-                            title={isPwVisible ? 'Hide password' : 'Show password'}
-                            style={{ width: '26px', height: '26px' }}
-                          >
-                            {isPwVisible ? <EyeOff size={13} /> : <Eye size={13} />}
-                          </button>
-                        </div>
-                      </td>
-                      <td style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-                        {emp.createdAt ? formatIndianDate(emp.createdAt) : '—'}
-                      </td>
-                      <td style={{ textAlign: 'right' }}>
-                        <button
-                          type="button"
-                          className="btn btn-danger btn-sm"
-                          onClick={() => handleDeleteEmployee(emp)}
-                          title="Delete employee account"
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                        >
-                          <Trash2 size={13} />
-                          <span>Delete</span>
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        </td>
+                        <td>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 600, fontSize: '13px' }}>
+                            <Phone size={13} color="var(--primary-orange)" />
+                            <span>{emp.phone}</span>
+                          </div>
+                        </td>
+                        <td onClick={(e) => e.stopPropagation()}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                            <span style={{ fontFamily: 'monospace', fontSize: '13px', fontWeight: 600 }}>
+                              {isPwVisible ? emp.password : '••••••••'}
+                            </span>
+                            <button
+                              type="button"
+                              className="btn-icon-only"
+                              onClick={() => toggleRowPassword(emp.id)}
+                              title={isPwVisible ? 'Hide password' : 'Show password'}
+                              style={{ width: '26px', height: '26px' }}
+                            >
+                              {isPwVisible ? <EyeOff size={13} /> : <Eye size={13} />}
+                            </button>
+                          </div>
+                        </td>
+                        <td style={{ fontSize: '13px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                          {emp.createdAt ? formatIndianDate(emp.createdAt) : '—'}
+                        </td>
+                        <td style={{ textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={() => {
+                                setViewingEmployee(emp);
+                                setShowDetailPassword(false);
+                              }}
+                              title="View employee details"
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                            >
+                              <Eye size={13} />
+                              <span>View</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-danger btn-sm"
+                              onClick={() => handleDeleteEmployee(emp)}
+                              title="Delete employee account"
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                            >
+                              <Trash2 size={13} />
+                              <span>Delete</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Mobile Employee Cards */}
+          <div className="mobile-only mobile-renewal-card-list">
+            {filteredEmployees.map((emp) => (
+              <div
+                key={emp.id}
+                className="mobile-renewal-card"
+                style={{ cursor: 'pointer' }}
+                onClick={() => {
+                  setViewingEmployee(emp);
+                  setShowDetailPassword(false);
+                }}
+              >
+                <div className="mobile-renewal-card-top">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                    <div
+                      style={{
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: '50%',
+                        backgroundColor: 'var(--light-orange)',
+                        color: 'var(--primary-orange)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontWeight: 800,
+                        fontSize: '14px',
+                        flexShrink: 0
+                      }}
+                    >
+                      {emp.name ? emp.name.charAt(0).toUpperCase() : 'E'}
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 700, fontSize: '14.5px', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {emp.name}
+                      </div>
+                      <div style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <Phone size={11} color="var(--primary-orange)" />
+                        <span>{emp.phone}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight size={16} color="var(--text-secondary)" />
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '10px', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#16A34A', fontWeight: 600 }}>
+                    <ShieldCheck size={12} />
+                    Active Employee
+                  </span>
+                  <span style={{ whiteSpace: 'nowrap' }}>
+                    Created: {emp.createdAt ? formatIndianDate(emp.createdAt) : '—'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* Employee Details Modal */}
+      {viewingEmployee && (
+        <div className="modal-overlay" onClick={() => setViewingEmployee(null)}>
+          <div
+            className="modal-content"
+            style={{ maxWidth: '480px' }}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="modal-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div
+                  style={{
+                    width: '40px',
+                    height: '40px',
+                    borderRadius: '50%',
+                    backgroundColor: 'var(--light-orange)',
+                    color: 'var(--primary-orange)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontWeight: 800,
+                    fontSize: '16px',
+                    flexShrink: 0
+                  }}
+                >
+                  {viewingEmployee.name ? viewingEmployee.name.charAt(0).toUpperCase() : 'E'}
+                </div>
+                <div>
+                  <h3 className="modal-title">{viewingEmployee.name}</h3>
+                  <p className="modal-subtitle" style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#16A34A', fontWeight: 600 }}>
+                    <ShieldCheck size={12} />
+                    <span>Active Employee Login</span>
+                  </p>
+                </div>
+              </div>
+              <button type="button" className="btn-icon-only" onClick={() => setViewingEmployee(null)}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div className="form-section" style={{ marginBottom: 0 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                  <div>
+                    <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
+                      Phone Number
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px', fontSize: '13.5px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                      <Phone size={13} color="var(--primary-orange)" />
+                      <span>{viewingEmployee.phone}</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
+                      Password
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
+                      <span style={{ fontFamily: 'monospace', fontSize: '13.5px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                        {showDetailPassword ? viewingEmployee.password : '••••••••'}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn-icon-only"
+                        onClick={() => setShowDetailPassword((prev) => !prev)}
+                        style={{ width: '24px', height: '24px' }}
+                        title={showDetailPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showDetailPassword ? <EyeOff size={12} /> : <Eye size={12} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
+                      Created On
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                      <Calendar size={13} color="var(--primary-orange)" />
+                      <span>{viewingEmployee.createdAt ? formatIndianDate(viewingEmployee.createdAt) : '—'}</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
+                      Last Login
+                    </div>
+                    <div style={{ marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                      {viewingEmployee.lastLogin ? formatIndianDate(viewingEmployee.lastLogin) : 'Not yet logged in'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                onClick={async () => {
+                  const target = viewingEmployee;
+                  await handleDeleteEmployee(target);
+                  setViewingEmployee(null);
+                }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+              >
+                <Trash2 size={13} />
+                <span>Delete Employee</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setViewingEmployee(null)}
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
