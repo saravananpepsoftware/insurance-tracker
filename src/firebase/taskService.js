@@ -89,3 +89,12 @@ export async function updateTaskStatusInFirebase(taskId, status) {
 export async function deleteTaskFromFirebase(taskId) {
   await deleteDoc(doc(db, TASKS_COLLECTION, taskId));
 }
+
+export default {
+  TASKS_COLLECTION,
+  subscribeToTasks,
+  createTaskInFirebase,
+  updateTaskStatusInFirebase,
+  deleteTaskFromFirebase
+};
+
