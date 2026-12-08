@@ -839,6 +839,7 @@
   box-sizing: border-box;
 }
 
-.mobile-bottom-nav {
+.mobile-bottom-nav,
+.mobile-drawer-overlay {
   display: none;
 }

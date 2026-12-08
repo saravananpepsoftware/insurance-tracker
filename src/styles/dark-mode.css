@@ -1132,6 +1132,39 @@ body[data-theme="dark"],
   color: var(--primary-orange) !important;
 }
 
+[data-theme="dark"] .mobile-drawer-panel {
+  background-color: #212121 !important;
+  border-left: 1px solid #333333 !important;
+}
+
+[data-theme="dark"] .mobile-drawer-header,
+[data-theme="dark"] .mobile-drawer-footer {
+  border-color: #333333 !important;
+}
+
+[data-theme="dark"] .mobile-drawer-title {
+  color: #F8FAFC !important;
+}
+
+[data-theme="dark"] .mobile-drawer-close {
+  border-color: #333333 !important;
+  color: #CBD5E1 !important;
+}
+
+[data-theme="dark"] .mobile-drawer-link {
+  color: #CBD5E1 !important;
+}
+
+[data-theme="dark"] .mobile-drawer-link.active {
+  color: #FFFFFF !important;
+}
+
+[data-theme="dark"] .mobile-drawer-logout {
+  background-color: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(239, 68, 68, 0.25) !important;
+  color: #F87171 !important;
+}
+
 /* ==========================================================================
    LOGIN PAGE IN DARK MODE
    ========================================================================== */
