@@ -21,6 +21,7 @@ import { Renewals } from './pages/Renewals';
 import { Settings } from './pages/Settings';
 import { Reports } from './pages/Reports';
 import { Employee } from './pages/Employee';
+import { Tasks } from './pages/Tasks';
 
 // Styles
 import './styles/variables.css';
@@ -105,6 +106,7 @@ function AuthenticatedApp() {
             />
             <Route path="/payments" element={<Payments />} />
             <Route path="/renewals" element={<Renewals />} />
+            <Route path="/tasks" element={<Tasks />} />
             <Route
               path="/employee"
               element={isAdmin ? <Employee /> : <Navigate to="/" replace />}

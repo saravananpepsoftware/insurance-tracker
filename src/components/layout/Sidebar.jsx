@@ -12,6 +12,7 @@ import {
   RefreshCw,
   BarChart3,
   UserCheck,
+  ClipboardList,
   ChevronRight,
   ChevronLeft,
   ChevronDown,
@@ -179,6 +180,22 @@ export function Sidebar({ isCollapsed = false, onToggleCollapse }) {
           <span>MANAGEMENT</span>
           <span className="sidebar-section-dash" />
         </div>
+
+        <NavLink
+          to="/tasks"
+          className={({ isActive }) => `nav-link-pill ${isActive ? 'active' : ''}`}
+          title="Tasks"
+        >
+          {({ isActive }) => (
+            <>
+              <div className="nav-pill-left">
+                <ClipboardList size={18} />
+                <span>Tasks</span>
+              </div>
+              {isActive && <ChevronRight size={13} className="nav-active-caret" />}
+            </>
+          )}
+        </NavLink>
 
         {isAdmin && (
           <NavLink
